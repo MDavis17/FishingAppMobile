@@ -131,6 +131,30 @@ export interface SpeciesCatchHistory {
   monthlyCounts: MonthlyCatchCount[];
 }
 
+export interface TrophyCaseStats {
+  speciesCaught: number;
+  personalBestsThisYear: number;
+  totalCatches: number;
+  tripsCompleted: number;
+}
+
+export interface TrophyCaseSpeciesItem {
+  speciesId: number | null;
+  name: string;
+  scientificName?: string | null;
+  image?: string | null;
+  group?: string | null;
+  isFavorite: boolean;
+  totalCaught: number;
+  personalBestLength?: number | null;
+  lengthUnits?: string | null;
+}
+
+export interface TrophyCaseResponse {
+  stats: TrophyCaseStats;
+  species: TrophyCaseSpeciesItem[];
+}
+
 export interface SpeciesImage {
   url: string;
   label: string;
@@ -215,6 +239,7 @@ export type RootStackParamList = {
   SpeciesList: undefined;
   PlantList: undefined;
   SavedLocations: undefined;
+  TrophyCase: undefined;
 };
 
 export enum UserUnits {
