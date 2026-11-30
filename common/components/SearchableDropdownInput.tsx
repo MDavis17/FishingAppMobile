@@ -1,7 +1,7 @@
 import React, { useMemo, useRef, useState } from "react";
 import {
-  FlatList,
   Keyboard,
+  ScrollView,
   StyleSheet,
   TouchableOpacity,
   View,
@@ -154,13 +154,14 @@ export default function SearchableDropdownInput<T>({
               </Text>
             </View>
           ) : (
-            <FlatList
-              data={filteredOptions}
-              keyExtractor={keyExtractor}
+            <ScrollView
               keyboardShouldPersistTaps="handled"
               nestedScrollEnabled
-              renderItem={({ item }) => (
+              style={{ maxHeight: maxDropdownHeight }}
+            >
+              {filteredOptions.map((item, index) => (
                 <TouchableOpacity
+                  key={keyExtractor(item, index)}
                   style={[
                     styles.optionRow,
                     { backgroundColor: theme.colors.background },
@@ -170,8 +171,8 @@ export default function SearchableDropdownInput<T>({
                 >
                   <Text variant="bodyLarge">{getOptionLabel(item)}</Text>
                 </TouchableOpacity>
-              )}
-            />
+              ))}
+            </ScrollView>
           )}
         </View>
       )}
