@@ -1,13 +1,13 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import {
   ActivityIndicator,
-  FlatList,
+  ScrollView,
   StyleSheet,
   TextInput as RNTextInput,
   TouchableOpacity,
   View,
 } from "react-native";
-import { Chip, Text, useTheme } from "react-native-paper";
+import { Chip, Icon, Text, useTheme } from "react-native-paper";
 import { Species } from "types";
 import { getSpecies } from "features/analysis/api/getSpecies";
 
@@ -130,7 +130,7 @@ export default function SpeciesChipSelector({
                 textStyle={{ color: theme.colors.onPrimary }}
                 theme={{
                   colors: {
-                    onSurfaceVariant: theme.colors.onPrimary,
+                    onSecondaryContainer: theme.colors.onPrimary,
                   },
                 }}
                 closeIconAccessibilityLabel={`Remove ${species.name}`}
@@ -155,23 +155,21 @@ export default function SpeciesChipSelector({
               },
             ]}
           >
-            <FlatList
-              data={filteredSpecies.slice(0, 8)}
-              keyExtractor={(item) => item.id.toString()}
-              keyboardShouldPersistTaps="handled"
-              nestedScrollEnabled
-              ListEmptyComponent={
+            <ScrollView keyboardShouldPersistTaps="handled" nestedScrollEnabled>
+              {filteredSpecies.length === 0 ? (
                 <Text style={styles.emptyText}>No matching species found</Text>
-              }
-              renderItem={({ item }) => (
-                <TouchableOpacity
-                  style={styles.dropdownItem}
-                  onPress={() => handleSelectSpecies(item)}
-                >
-                  <Text>{item.name}</Text>
-                </TouchableOpacity>
+              ) : (
+                filteredSpecies.slice(0, 8).map((species) => (
+                  <TouchableOpacity
+                    key={species.id}
+                    style={styles.dropdownItem}
+                    onPress={() => handleSelectSpecies(species)}
+                  >
+                    <Text>{species.name}</Text>
+                  </TouchableOpacity>
+                ))
               )}
-            />
+            </ScrollView>
           </View>
         )
       )}
