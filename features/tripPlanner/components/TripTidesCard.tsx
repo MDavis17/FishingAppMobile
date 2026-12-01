@@ -9,16 +9,20 @@ interface Props {
   tides: TripTidesData | null;
   tidesStatus: TripTidesStatus;
   isLoading: boolean;
+  notice?: string;
+  tripDateIso?: string;
 }
 
 export default function TripTidesCard({
   tides,
   tidesStatus,
   isLoading,
+  notice,
+  tripDateIso,
 }: Props) {
   const theme = useTheme();
 
-  if (isLoading) {
+  if (!notice && isLoading) {
     return (
       <Card style={styles.card}>
         <View style={styles.centered}>
@@ -31,7 +35,12 @@ export default function TripTidesCard({
   return (
     <Card style={styles.card}>
       <View style={styles.container}>
-        <TripTides tides={tides} tidesStatus={tidesStatus} />
+        <TripTides
+          tides={tides}
+          tidesStatus={tidesStatus}
+          notice={notice}
+          tripDateIso={tripDateIso}
+        />
       </View>
     </Card>
   );

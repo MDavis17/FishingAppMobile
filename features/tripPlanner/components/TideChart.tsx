@@ -30,6 +30,7 @@ interface Props {
   events: TideEvent[];
   selectedKey: string | null;
   onSelectEvent: (key: string) => void;
+  tripDateIso?: string;
 }
 
 export function tideEventKey(event: TideEvent): string {
@@ -41,6 +42,7 @@ export default function TideChart({
   events,
   selectedKey,
   onSelectEvent,
+  tripDateIso,
 }: Props) {
   const theme = useTheme();
   const [width, setWidth] = useState(0);
@@ -70,6 +72,14 @@ export default function TideChart({
     () => catmullRomPath(linePoints, areaBottom),
     [linePoints, areaBottom],
   );
+
+  const tripTimeX = useMemo(() => {
+    if (!scales || !tripDateIso) return null;
+    const tripMs = new Date(tripDateIso).getTime();
+    if (Number.isNaN(tripMs)) return null;
+    if (tripMs < scales.dayStartMs || tripMs > scales.dayEndMs) return null;
+    return timeToX(tripMs, scales);
+  }, [scales, tripDateIso]);
 
   const eventPoints = useMemo(() => {
     if (!scales) return [];
@@ -129,6 +139,18 @@ export default function TideChart({
             {linePath ? (
               <Path d={linePath} fill="none" stroke={primary} strokeWidth={2} />
             ) : null}
+
+            {tripTimeX !== null && (
+              <Line
+                x1={tripTimeX}
+                y1={CHART_PADDING.top}
+                x2={tripTimeX}
+                y2={CHART_PADDING.top + scales.plotHeight}
+                stroke={theme.colors.onSurface}
+                strokeWidth={2}
+                strokeDasharray="4 3"
+              />
+            )}
 
             {eventPoints.map(({ key, x, y }) => {
               const selected = key === selectedKey;

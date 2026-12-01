@@ -153,6 +153,7 @@ export default function TripDetail() {
             tides={tides}
             tidesStatus={tidesStatus}
             isLoading={conditionsStatus === "loading"}
+            tripDateIso={date}
           />
           <TripSolunarCard
             solunar={solunar}

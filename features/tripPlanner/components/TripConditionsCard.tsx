@@ -9,16 +9,19 @@ import ConditionChip from "features/tripPlanner/components/ConditionChip";
 interface Props {
   conditions: TripConditions | null;
   status: TripConditionsStatus;
+  notice?: string;
 }
 
 export default function TripConditionsCard({
   conditions,
   status,
+  notice,
 }: Props) {
   const theme = useTheme();
 
   const showChip =
-    (status === "ready" && conditions !== null) || status === "tooFar";
+    !notice &&
+    ((status === "ready" && conditions !== null) || status === "tooFar");
 
   return (
     <Card style={styles.card}>
@@ -33,25 +36,30 @@ export default function TripConditionsCard({
             />
           )}
         </View>
-        {status === "loading" && (
+        {notice && (
+          <Text variant="bodySmall" style={styles.message}>
+            {notice}
+          </Text>
+        )}
+        {!notice && status === "loading" && (
           <View style={styles.centered}>
             <ActivityIndicator size="small" color={theme.colors.primary} />
           </View>
         )}
 
-        {status === "tooFar" && (
+        {!notice && status === "tooFar" && (
           <Text variant="bodySmall" style={styles.message}>
             Forecast is available within a week of the trip.
           </Text>
         )}
 
-        {status === "error" && (
+        {!notice && status === "error" && (
           <Text variant="bodySmall" style={styles.message}>
             Couldn't load conditions.
           </Text>
         )}
 
-        {status === "ready" && conditions && (
+        {!notice && status === "ready" && conditions && (
           <TripConditionsMetrics conditions={conditions} />
         )}
       </View>
