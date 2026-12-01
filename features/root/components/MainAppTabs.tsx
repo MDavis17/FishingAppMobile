@@ -4,7 +4,6 @@ import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { useTheme } from "react-native-paper";
 import HomeNavigation from "features/anglerHome/navigation/HomeNavigation";
 import AppHeader from "common/components/AppHeader";
-import ConditionsNavigation from "features/conditions/navigation/ConditionsNavigation";
 import ResearchNavigation from "features/research/navigation/ResearchNavigation";
 import TripsNavigation from "features/tripPlanner/navigation/TripsNavigation";
 import DashboardNavigation from "features/dashboard/navigation/DashboardNavigation";
@@ -23,8 +22,6 @@ export default function MainAppTabs() {
             iconName = "home";
           } else if (route.name === "Trips") {
             iconName = "calendar";
-          } else if (route.name === "Conditions") {
-            iconName = "weather-cloudy";
           } else if (route.name === "Research") {
             iconName = "book-open-variant";
           } else if (route.name === "Dashboard") {
@@ -47,7 +44,6 @@ export default function MainAppTabs() {
     >
       <Tab.Screen name="Home" component={HomeNavigation} />
       <Tab.Screen name="Trips" component={TripsNavigation} />
-      <Tab.Screen name="Conditions" component={ConditionsNavigation} />
       <Tab.Screen name="Research" component={ResearchNavigation} />
       <Tab.Screen name="Dashboard" component={DashboardNavigation} />
     </Tab.Navigator>
