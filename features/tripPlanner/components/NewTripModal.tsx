@@ -1,6 +1,14 @@
-import React, { useState } from "react";
-import { SafeAreaView, ScrollView, StyleSheet, View } from "react-native";
-import DateTimePicker from "@react-native-community/datetimepicker";
+import React, { useMemo, useRef, useState } from "react";
+import {
+  Platform,
+  SafeAreaView,
+  ScrollView,
+  StyleSheet,
+  View,
+} from "react-native";
+import DateTimePicker, {
+  DateTimePickerEvent,
+} from "@react-native-community/datetimepicker";
 import {
   SegmentedButtons,
   Text,
@@ -11,9 +19,11 @@ import { useNavigation } from "@react-navigation/native";
 import MapWindow from "common/components/MapWindow";
 import DropdownSelect from "common/components/DropdownSelect";
 import PrimaryButton from "common/components/buttons/PrimaryButton";
-import SecondaryButton from "common/components/buttons/SecondaryButton";
 import TertiaryButton from "common/components/buttons/TertiaryButton";
-import { TripType } from "types";
+import { Location, TripType } from "types";
+import useTripConditions from "../hooks/useTripConditions";
+import TripConditionsCard from "./TripConditionsCard";
+import TripTidesCard from "./TripTidesCard";
 import { TRIP_TYPE_ICONS } from "../constants";
 import useNewTripForm from "../hooks/useNewTripForm";
 import SpeciesChipSelector from "./SpeciesChipSelector";
@@ -55,6 +65,55 @@ export default function NewTripModal() {
     isSaving,
     saveError,
   } = useNewTripForm();
+
+  const tripDate = date ?? new Date();
+  const latestDateRef = useRef(tripDate);
+  const [forecastDate, setForecastDate] = useState(tripDate);
+
+  const commitForecastDate = (nextDate: Date) => {
+    setForecastDate((current) =>
+      current.getTime() === nextDate.getTime() ? current : nextDate,
+    );
+  };
+
+  const handleDateTimeChange = (
+    event: DateTimePickerEvent,
+    selectedDate?: Date,
+  ) => {
+    if (event.type === "set" && selectedDate) {
+      latestDateRef.current = selectedDate;
+      onDateTimeChange(selectedDate);
+      if (Platform.OS === "android") {
+        commitForecastDate(selectedDate);
+      }
+      return;
+    }
+
+    if (event.type === "dismissed") {
+      commitForecastDate(latestDateRef.current);
+    }
+  };
+
+  const plannerLocation: Location = useMemo(
+    () => ({
+      name: locationName.trim() || "Trip location",
+      coordinates: selectedLocation ?? { latitude: 0, longitude: 0 },
+    }),
+    [locationName, selectedLocation?.latitude, selectedLocation?.longitude],
+  );
+
+  const dateIso = forecastDate.toISOString();
+  const hasLocation = selectedLocation != null;
+
+  const {
+    conditions,
+    status: conditionsStatus,
+    tides,
+    tidesStatus,
+    tidesLoading,
+  } = useTripConditions(plannerLocation, dateIso, {
+    enabled: hasLocation,
+  });
 
   if (!selectedLocation) {
     return null;
@@ -132,11 +191,24 @@ export default function NewTripModal() {
             value={date ?? new Date()}
             mode="datetime"
             display="default"
-            onChange={(_, selectedDate) => onDateTimeChange(selectedDate)}
+            onChange={handleDateTimeChange}
           />
           {inputError?.inputId === "date" && (
             <Text style={styles.errorText}>{inputError.message}</Text>
           )}
+        </View>
+
+        <View style={styles.forecastSection}>
+          <TripConditionsCard
+            conditions={conditions}
+            status={conditionsStatus}
+          />
+          <TripTidesCard
+            tides={tides}
+            tidesStatus={tidesStatus}
+            isLoading={tidesLoading}
+            tripDateIso={dateIso}
+          />
         </View>
 
         <View>
@@ -256,6 +328,10 @@ const styles = StyleSheet.create({
   },
   label: {
     marginBottom: 6,
+  },
+  forecastSection: {
+    gap: 12,
+    marginVertical: 12,
   },
   statusButtons: {
     marginBottom: 12,

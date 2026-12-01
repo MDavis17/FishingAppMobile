@@ -10,11 +10,31 @@ import TideChart, { tideEventKey } from "./TideChart";
 interface Props {
   tides: TripTidesData | null;
   tidesStatus: TripTidesStatus;
+  notice?: string;
+  tripDateIso?: string;
 }
 
-export default function TripTides({ tides, tidesStatus }: Props) {
+export default function TripTides({
+  tides,
+  tidesStatus,
+  notice,
+  tripDateIso,
+}: Props) {
   const theme = useTheme();
   const [selectedKey, setSelectedKey] = useState<string | null>(null);
+
+  if (notice) {
+    return (
+      <View style={styles.container}>
+        <Text variant="titleMedium" style={styles.title}>
+          Tides
+        </Text>
+        <Text variant="bodySmall" style={styles.message}>
+          {notice}
+        </Text>
+      </View>
+    );
+  }
 
   if (tidesStatus === "error") {
     return (
@@ -74,6 +94,7 @@ export default function TripTides({ tides, tidesStatus }: Props) {
               events={tides.events}
               selectedKey={selectedKey}
               onSelectEvent={handleSelectEvent}
+              tripDateIso={tripDateIso}
             />
           )}
           <View

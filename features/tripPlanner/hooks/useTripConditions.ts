@@ -16,6 +16,7 @@ interface TripConditionsState {
   status: TripConditionsStatus;
   tides: TripTidesData | null;
   tidesStatus: TripTidesStatus;
+  tidesLoading: boolean;
   solunar: TripSolunarData | null;
   solunarStatus: TripSolunarStatus;
 }
@@ -27,14 +28,21 @@ function isTooFarDetail(detail: unknown): boolean {
   );
 }
 
+export interface UseTripConditionsOptions {
+  enabled?: boolean;
+}
+
 export default function useTripConditions(
   location: Location,
   dateIso: string,
+  options: UseTripConditionsOptions = {},
 ): TripConditionsState {
+  const { enabled = true } = options;
   const [conditions, setConditions] = useState<TripConditions | null>(null);
   const [status, setStatus] = useState<TripConditionsStatus>("loading");
   const [tides, setTides] = useState<TripTidesData | null>(null);
   const [tidesStatus, setTidesStatus] = useState<TripTidesStatus>("ready");
+  const [tidesLoading, setTidesLoading] = useState(false);
   const [solunar, setSolunar] = useState<TripSolunarData | null>(null);
   const [solunarStatus, setSolunarStatus] =
     useState<TripSolunarStatus>("ready");
@@ -42,11 +50,23 @@ export default function useTripConditions(
   useEffect(() => {
     let cancelled = false;
 
+    if (!enabled) {
+      setConditions(null);
+      setStatus("ready");
+      setTides(null);
+      setTidesStatus("ready");
+      setTidesLoading(false);
+      setSolunar(null);
+      setSolunarStatus("ready");
+      return;
+    }
+
     const fetchConditions = async () => {
       setStatus("loading");
       setConditions(null);
       setTides(null);
       setTidesStatus("ready");
+      setTidesLoading(true);
       setSolunar(null);
       setSolunarStatus("ready");
 
@@ -98,6 +118,10 @@ export default function useTripConditions(
           setSolunar(null);
           setSolunarStatus("error");
         }
+      } finally {
+        if (!cancelled) {
+          setTidesLoading(false);
+        }
       }
     };
 
@@ -107,10 +131,19 @@ export default function useTripConditions(
       cancelled = true;
     };
   }, [
+    enabled,
     location.coordinates.latitude,
     location.coordinates.longitude,
     dateIso,
   ]);
 
-  return { conditions, status, tides, tidesStatus, solunar, solunarStatus };
+  return {
+    conditions,
+    status,
+    tides,
+    tidesStatus,
+    tidesLoading,
+    solunar,
+    solunarStatus,
+  };
 }
