@@ -8,12 +8,18 @@ import AuthNavigation from "features/auth/navigation/AuthNavigation";
 import UserSettings from "features/settings/components/UserSettings";
 import ThemeSettings from "features/settings/components/ThemeSettings";
 import { useAuth } from "common/context/AuthContext";
+import {
+  useFeatureFlag,
+  useFeatureFlags,
+} from "common/context/FeatureFlagContext";
 import { RootStackParamList } from "types";
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
 
 export default function RootNavigation() {
   const { isAuthenticated, isLoading } = useAuth();
+  const { isReady: flagsReady } = useFeatureFlags();
+  const showOnboarding = useFeatureFlag("mobile_onboarding_v1");
   const [hasOnboarded, setHasOnboarded] = useState(false);
   const theme = useTheme();
 
@@ -35,7 +41,15 @@ export default function RootNavigation() {
     return <AuthNavigation />;
   }
 
-  if (!hasOnboarded) {
+  if (!flagsReady) {
+    return (
+      <View style={styles.loadingContainer}>
+        <ActivityIndicator size="large" />
+      </View>
+    );
+  }
+
+  if (!hasOnboarded && showOnboarding) {
     return <OnboardingCarousel onComplete={() => setHasOnboarded(true)} />;
   }
 

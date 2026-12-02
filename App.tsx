@@ -8,6 +8,7 @@ import { ThemeProvider, useAppTheme } from "common/theme/ThemeContext";
 import { TripProvider } from "features/tripPlanner/components/TripContext";
 import { ActionSheetProvider } from '@expo/react-native-action-sheet';
 import { AuthProvider } from "common/context/AuthContext";
+import { FeatureFlagProvider } from "common/context/FeatureFlagContext";
 
 const ThemedApp = () => {
   const { theme } = useAppTheme();
@@ -24,15 +25,17 @@ export default function App() {
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
       <AuthProvider>
-        <ActionSheetProvider>
-          <TripProvider>
-            <SafeAreaProvider>
-              <ThemeProvider>
-                <ThemedApp />
-              </ThemeProvider>
-            </SafeAreaProvider>
-          </TripProvider>
-        </ActionSheetProvider>
+        <FeatureFlagProvider>
+          <ActionSheetProvider>
+            <TripProvider>
+              <SafeAreaProvider>
+                <ThemeProvider>
+                  <ThemedApp />
+                </ThemeProvider>
+              </SafeAreaProvider>
+            </TripProvider>
+          </ActionSheetProvider>
+        </FeatureFlagProvider>
       </AuthProvider>
     </GestureHandlerRootView>
   );
