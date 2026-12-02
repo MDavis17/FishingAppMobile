@@ -7,7 +7,6 @@ import RootNavigation from "features/root/navigation/RootNavigation";
 import { ThemeProvider, useAppTheme } from "common/theme/ThemeContext";
 import { TripProvider } from "features/tripPlanner/components/TripContext";
 import { ActionSheetProvider } from '@expo/react-native-action-sheet';
-import { LocationProvider } from "common/context/LocationContext";
 import { AuthProvider } from "common/context/AuthContext";
 
 const ThemedApp = () => {
@@ -29,9 +28,7 @@ export default function App() {
           <TripProvider>
             <SafeAreaProvider>
               <ThemeProvider>
-                <LocationProvider>
-                  <ThemedApp />
-                </LocationProvider>
+                <ThemedApp />
               </ThemeProvider>
             </SafeAreaProvider>
           </TripProvider>
