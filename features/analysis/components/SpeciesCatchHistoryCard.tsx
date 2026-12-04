@@ -1,15 +1,14 @@
-import { MaterialCommunityIcons } from "@expo/vector-icons";
-import { parseISO } from "date-fns";
 import { useNavigation } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
+import SecondaryButton from "common/components/buttons/SecondaryButton";
+import Card from "common/components/Card";
 import useSpeciesCatchHistory from "features/analysis/hooks/useSpeciesCatchHistory";
 import { catchHistoryStatsInput } from "features/analysis/utils/catchHistoryUtils";
+import { navigateToSpeciesHistory } from "features/logbook/navigation/navigateToSpeciesHistory";
 import React from "react";
-import { ActivityIndicator, Pressable, StyleSheet, View } from "react-native";
+import { ActivityIndicator, StyleSheet, View } from "react-native";
 import { Text, useTheme } from "react-native-paper";
 import { RootStackParamList, Species } from "types";
-import Card from "common/components/Card";
-import SpeciesCatchMonthChart from "./SpeciesCatchMonthChart";
 import SpeciesCatchStats from "./SpeciesCatchStats";
 
 interface Props {
@@ -23,12 +22,7 @@ export default function SpeciesCatchHistoryCard({ species }: Props) {
   const { history, isLoading, error } = useSpeciesCatchHistory(species.id);
   const lengthUnit = species.lengthUnits ?? "in";
 
-  const totalCatches = history?.totalCatches ?? 0;
-
   const statsProps = catchHistoryStatsInput(history, lengthUnit);
-  const personalBestMonth = history?.personalBest?.dateTime
-    ? parseISO(history.personalBest.dateTime).getMonth() + 1
-    : null;
 
   const content = (() => {
     if (isLoading) {
@@ -63,46 +57,20 @@ export default function SpeciesCatchHistoryCard({ species }: Props) {
     return (
       <View style={styles.body}>
         <SpeciesCatchStats {...statsProps} />
-        {history?.monthlyCounts?.length ? (
-          <SpeciesCatchMonthChart
-            monthlyCounts={history.monthlyCounts}
-            personalBestMonth={personalBestMonth}
-          />
-        ) : null}
+        <SecondaryButton
+          onPress={() => navigateToSpeciesHistory(navigation, species)}
+        >
+          View in logbook
+        </SecondaryButton>
       </View>
     );
   })();
 
   return (
     <Card style={styles.card}>
-      <View style={styles.header}>
-        <Text variant="titleMedium">Catch History</Text>
-        {totalCatches > 0 ? (
-          <Pressable
-            onPress={() =>
-              navigation.navigate("SpeciesCatchHistory", { species })
-            }
-            accessibilityRole="button"
-            accessibilityLabel={`View all ${totalCatches} catches`}
-            style={({ pressed }) => [
-              styles.viewAll,
-              pressed && styles.viewAllPressed,
-            ]}
-          >
-            <Text
-              variant="labelLarge"
-              style={{ color: theme.colors.primary }}
-            >
-              {`View All (${totalCatches})`}
-            </Text>
-            <MaterialCommunityIcons
-              name="chevron-right"
-              size={22}
-              color={theme.colors.primary}
-            />
-          </Pressable>
-        ) : null}
-      </View>
+      <Text variant="titleMedium" style={styles.headerTitle}>
+        Catch History
+      </Text>
       <View>{content}</View>
     </Card>
   );
@@ -115,20 +83,8 @@ const styles = StyleSheet.create({
     paddingBottom: 12,
     paddingHorizontal: 12,
   },
-  header: {
+  headerTitle: {
     marginBottom: 12,
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-  },
-  viewAll: {
-    flexDirection: "row",
-    alignItems: "center",
-    paddingVertical: 4,
-    paddingLeft: 8,
-  },
-  viewAllPressed: {
-    opacity: 0.7,
   },
   centered: {
     alignItems: "center",

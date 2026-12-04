@@ -1,46 +1,15 @@
 import { MaterialCommunityIcons } from "@expo/vector-icons";
-import {
-  CommonActions,
-  NavigationProp,
-  useNavigation,
-  useRoute,
-} from "@react-navigation/native";
+import { useNavigation, useRoute } from "@react-navigation/native";
 import { toggleSpeciesFavorite } from "features/analysis/api/toggleSpeciesFavorite";
 import { applySpeciesFavorite } from "features/analysis/hooks/useSpeciesList";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Pressable, StyleSheet } from "react-native";
 import { useTheme } from "react-native-paper";
-import { RootStackParamList, Species } from "types";
+import { Species } from "types";
 
-type SpeciesScreen = "SpeciesDetail" | "SpeciesCatchHistory";
-
-function syncSpeciesDetailFavorite(
-  navigation: NavigationProp<RootStackParamList>,
-  species: Species,
-  isFavorite: boolean,
-) {
-  const state = navigation.getState();
-  const detail = state.routes.find(
-    (r) => r.name === "SpeciesDetail",
-  ) as { key: string } | undefined;
-  if (!detail?.key) {
-    return;
-  }
-
-  navigation.dispatch({
-    ...CommonActions.setParams({
-      species: { ...species, isFavorite },
-    }),
-    source: detail.key,
-  });
-}
-
-export default function useSpeciesFavoriteHeader(
-  screen: SpeciesScreen,
-  species: Species,
-) {
+export default function useSpeciesFavoriteHeader(species: Species) {
   const theme = useTheme();
-  const navigation = useNavigation<NavigationProp<RootStackParamList>>();
+  const navigation = useNavigation();
   const route = useRoute();
   const [isFavorite, setIsFavorite] = useState(species.isFavorite);
   const isTogglingRef = useRef(false);
@@ -70,19 +39,14 @@ export default function useSpeciesFavoriteHeader(
       const updatedSpecies = { ...species, isFavorite: nextValue };
       applySpeciesFavorite(species.id, nextValue);
 
-      if (screen === "SpeciesDetail") {
-        navigation.setParams({ species: updatedSpecies } as never);
-      } else {
-        navigation.setParams({ species: updatedSpecies } as never);
-        syncSpeciesDetailFavorite(navigation, species, nextValue);
-      }
+      navigation.setParams({ species: updatedSpecies } as never);
     } catch (error) {
       console.error("Error toggling species favorite:", error);
       setIsFavorite(previousValue);
     } finally {
       isTogglingRef.current = false;
     }
-  }, [isFavorite, navigation, screen, species]);
+  }, [isFavorite, navigation, species]);
 
   useLayoutEffect(() => {
     navigation.setOptions({

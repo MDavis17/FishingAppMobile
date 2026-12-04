@@ -1,12 +1,16 @@
+import { parseISO } from "date-fns";
 import { RouteProp, useNavigation, useRoute } from "@react-navigation/native";
+import SpeciesCatchHistorySection from "features/analysis/components/SpeciesCatchHistorySection";
+import SpeciesCatchMonthChart from "features/analysis/components/SpeciesCatchMonthChart";
 import useSpeciesCatchHistory from "features/analysis/hooks/useSpeciesCatchHistory";
 import {
   formatCatchDate,
   formatCatchLength,
 } from "features/analysis/utils/catchHistoryUtils";
+import { speciesImageUri } from "features/analysis/utils/imageUtils";
 import React, { useEffect, useMemo } from "react";
-import { ScrollView, StyleSheet } from "react-native";
-import { useTheme } from "react-native-paper";
+import { ActivityIndicator, ScrollView, StyleSheet, View } from "react-native";
+import { Text, useTheme } from "react-native-paper";
 import { RootStackParamList, SpeciesCatchHistory } from "types";
 import SpeciesHistoryHeader, {
   SpeciesHistoryHeaderStats,
@@ -116,12 +120,64 @@ export default function SpeciesHistoryScreen() {
     [species, history, isLoading, error],
   );
 
+  const lengthUnit = species.lengthUnits ?? "in";
+  const imageUri = species.image ? speciesImageUri(species.image) : "";
+  const personalBestMonth = history?.personalBest?.dateTime
+    ? parseISO(history.personalBest.dateTime).getMonth() + 1
+    : null;
+
+  const showHistoryBody = species.speciesId != null;
+
+  const historyBody = (() => {
+    if (!showHistoryBody) {
+      return null;
+    }
+    if (isLoading) {
+      return (
+        <View style={styles.centered}>
+          <ActivityIndicator size="small" color={theme.colors.primary} />
+          <Text variant="bodySmall" style={styles.statusText}>
+            Loading catch history...
+          </Text>
+        </View>
+      );
+    }
+    if (error) {
+      return (
+        <View style={styles.centered}>
+          <Text variant="bodySmall" style={styles.statusText}>
+            {error}
+          </Text>
+        </View>
+      );
+    }
+    if (!history || history.totalCatches === 0) {
+      return null;
+    }
+    return (
+      <>
+        {history.monthlyCounts?.length ? (
+          <SpeciesCatchMonthChart
+            monthlyCounts={history.monthlyCounts}
+            personalBestMonth={personalBestMonth}
+          />
+        ) : null}
+        <SpeciesCatchHistorySection
+          history={history}
+          lengthUnit={lengthUnit}
+          defaultSpeciesImageUri={imageUri}
+        />
+      </>
+    );
+  })();
+
   return (
     <ScrollView
       style={[styles.scrollView, { backgroundColor: theme.colors.background }]}
       contentContainerStyle={styles.contentContainer}
     >
       <SpeciesHistoryHeader species={species} stats={headerStats} />
+      {historyBody}
     </ScrollView>
   );
 }
@@ -132,5 +188,15 @@ const styles = StyleSheet.create({
   },
   contentContainer: {
     flexGrow: 1,
+    paddingBottom: 24,
+  },
+  centered: {
+    alignItems: "center",
+    paddingVertical: 16,
+    gap: 8,
+  },
+  statusText: {
+    opacity: 0.7,
+    textAlign: "center",
   },
 });

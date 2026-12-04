@@ -233,7 +233,6 @@ export type RootStackParamList = {
   Settings: undefined;
   ThemeSettings: undefined;
   SpeciesDetail: { species: Species };
-  SpeciesCatchHistory: { species: Species };
   Trips: undefined;
   Research: undefined;
   Dashboard: undefined;
