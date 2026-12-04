@@ -238,7 +238,6 @@ export type RootStackParamList = {
   SpeciesList: undefined;
   PlantList: undefined;
   SavedLocations: undefined;
-  TrophyCase: undefined;
 };
 
 export enum UserUnits {
