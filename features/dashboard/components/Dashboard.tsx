@@ -1,5 +1,13 @@
 import React from "react";
-import { Pressable, StyleSheet, TouchableOpacity, View } from "react-native";
+import {
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  TouchableOpacity,
+  View,
+} from "react-native";
+import UpcomingTripCard from "features/anglerHome/components/UpcomingTripCard";
+import RecentTripCard from "features/anglerHome/components/RecentTripCard";
 import { Text, useTheme } from "react-native-paper";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { useNavigation } from "@react-navigation/native";
@@ -36,7 +44,13 @@ export default function Dashboard() {
           />
         </TouchableOpacity>
       </View>
-      <View style={styles.content}>
+      <ScrollView style={styles.scroll} contentContainerStyle={styles.content}>
+        <View style={styles.cardContainer}>
+          <UpcomingTripCard />
+        </View>
+        <View style={styles.cardContainer}>
+          <RecentTripCard />
+        </View>
         <Pressable
           onPress={() => navigation.navigate("TrophyCase")}
           accessibilityRole="button"
@@ -73,7 +87,7 @@ export default function Dashboard() {
             />
           </Card>
         </Pressable>
-      </View>
+      </ScrollView>
     </View>
   );
 }
@@ -90,9 +104,15 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
     borderBottomWidth: StyleSheet.hairlineWidth,
   },
-  content: {
+  scroll: {
     flex: 1,
-    padding: 16,
+  },
+  content: {
+    padding: 10,
+    paddingBottom: 16,
+  },
+  cardContainer: {
+    paddingVertical: 4,
   },
   cardPressed: {
     opacity: 0.9,

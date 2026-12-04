@@ -3,7 +3,6 @@ import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { useTheme } from "react-native-paper";
 import AppHeader from "common/components/AppHeader";
-import HomeNavigation from "features/anglerHome/navigation/HomeNavigation";
 import ResearchNavigation from "features/research/navigation/ResearchNavigation";
 import TripsNavigation from "features/tripPlanner/navigation/TripsNavigation";
 import DashboardNavigation from "features/dashboard/navigation/DashboardNavigation";
@@ -18,9 +17,7 @@ export default function MainAppTabs() {
         tabBarIcon: ({ color, size }) => {
           let iconName;
 
-          if (route.name === "Home") {
-            iconName = "home";
-          } else if (route.name === "Trips") {
+          if (route.name === "Trips") {
             iconName = "calendar";
           } else if (route.name === "Research") {
             iconName = "book-open-variant";
@@ -42,10 +39,9 @@ export default function MainAppTabs() {
         header: () => <AppHeader />,
       })}
     >
-      <Tab.Screen name="Home" component={HomeNavigation} />
+      <Tab.Screen name="Dashboard" component={DashboardNavigation} />
       <Tab.Screen name="Trips" component={TripsNavigation} />
       <Tab.Screen name="Research" component={ResearchNavigation} />
-      <Tab.Screen name="Dashboard" component={DashboardNavigation} />
     </Tab.Navigator>
   );
 }

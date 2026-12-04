@@ -23,7 +23,7 @@ export default function UpcomingTripCard() {
     if (upcomingTrip) {
       navigateToTripDetail(navigation, upcomingTrip);
     } else {
-      navigation.navigate("NewTrip");
+      navigation.navigate("Trips", { screen: "NewTrip" });
     }
   };
 

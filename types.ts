@@ -208,7 +208,6 @@ export enum WaterType {
 
 export type RootStackParamList = {
   MainApp: undefined;
-  Home: undefined;
   SelectLocation: {
     initialLocation: LatLng;
     onLocationSelected: (selection: LocationSelection) => void;
