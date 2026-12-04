@@ -234,6 +234,7 @@ export type RootStackParamList = {
   Trips: undefined;
   Research: undefined;
   Dashboard: undefined;
+  Logbook: undefined;
   SpeciesList: undefined;
   PlantList: undefined;
   SavedLocations: undefined;
