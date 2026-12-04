@@ -5,6 +5,7 @@ import ExploreCard from "./ExploreCard";
 import { useNavigation } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { RootStackParamList } from "types";
+import { useFeatureFlag } from "common/context/FeatureFlagContext";
 
 type ResearchNavigationProp = NativeStackNavigationProp<
   RootStackParamList,
@@ -14,6 +15,9 @@ type ResearchNavigationProp = NativeStackNavigationProp<
 export default function Research() {
   const theme = useTheme();
   const navigation = useNavigation<ResearchNavigationProp>();
+  const showOcean = useFeatureFlag("mobile_research_ocean_v1");
+  const showBait = useFeatureFlag("mobile_research_bait_v1");
+  const showTechniques = useFeatureFlag("mobile_research_techniques_v1");
 
   return (
     <View style={styles.container}>
@@ -46,11 +50,13 @@ export default function Research() {
             />
           </View>
           <View style={styles.exploreRow}>
-            <ExploreCard
-              title="Ocean"
-              icon={require("common/assets/wave-icon.png")}
-              iconBackgroundColor="#e1e9f0"
-            />
+            {showOcean ? (
+              <ExploreCard
+                title="Ocean"
+                icon={require("common/assets/wave-icon.png")}
+                iconBackgroundColor="#e1e9f0"
+              />
+            ) : null}
             <ExploreCard
               title="Locations"
               icon={require("common/assets/location-icon.png")}
@@ -58,18 +64,24 @@ export default function Research() {
               onPress={() => navigation.navigate("SavedLocations")}
             />
           </View>
-          <View style={styles.exploreRow}>
-            <ExploreCard
-              title="Bait & Tackle"
-              icon={require("common/assets/tacklebox-icon.png")}
-              iconBackgroundColor="#e9e9e9"
-            />
-            <ExploreCard
-              title="Techniques"
-              icon={require("common/assets/fishing-pole-icon.png")}
-              iconBackgroundColor="#ebe7f2"
-            />
-          </View>
+          {(showBait || showTechniques) && (
+            <View style={styles.exploreRow}>
+              {showBait ? (
+                <ExploreCard
+                  title="Bait & Tackle"
+                  icon={require("common/assets/tacklebox-icon.png")}
+                  iconBackgroundColor="#e9e9e9"
+                />
+              ) : null}
+              {showTechniques ? (
+                <ExploreCard
+                  title="Techniques"
+                  icon={require("common/assets/fishing-pole-icon.png")}
+                  iconBackgroundColor="#ebe7f2"
+                />
+              ) : null}
+            </View>
+          )}
         </View>
       </View>
     </View>
