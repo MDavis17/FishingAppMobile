@@ -15,7 +15,7 @@ export default function SpeciesDetail() {
   const route = useRoute<SpeciesAnalysisRouteProp>();
   const species = route.params.species;
 
-  useSpeciesFavoriteHeader("SpeciesDetail", species);
+  useSpeciesFavoriteHeader(species);
 
   return (
     <ScrollView
