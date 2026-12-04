@@ -2,12 +2,19 @@ import { getSpeciesCatchHistory } from "features/analysis/api/getSpeciesCatchHis
 import { useCallback, useEffect, useState } from "react";
 import { SpeciesCatchHistory } from "types";
 
-export default function useSpeciesCatchHistory(speciesId: number) {
+export default function useSpeciesCatchHistory(speciesId: number | null) {
   const [history, setHistory] = useState<SpeciesCatchHistory | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
+  const [isLoading, setIsLoading] = useState(speciesId != null);
   const [error, setError] = useState<string | null>(null);
 
   const fetchHistory = useCallback(async () => {
+    if (speciesId == null) {
+      setIsLoading(false);
+      setHistory(null);
+      setError(null);
+      return;
+    }
+
     setIsLoading(true);
     setError(null);
 
