@@ -6,6 +6,7 @@ import AppHeader from "common/components/AppHeader";
 import ResearchNavigation from "features/research/navigation/ResearchNavigation";
 import TripsNavigation from "features/tripPlanner/navigation/TripsNavigation";
 import DashboardNavigation from "features/dashboard/navigation/DashboardNavigation";
+import LogbookNavigation from "features/logbook/navigation/LogbookNavigation";
 
 const Tab = createBottomTabNavigator();
 
@@ -23,6 +24,8 @@ export default function MainAppTabs() {
             iconName = "book-open-variant";
           } else if (route.name === "Dashboard") {
             iconName = "view-dashboard";
+          } else if (route.name === "Logbook") {
+            iconName = "notebook";
           }
 
           return (
@@ -42,6 +45,7 @@ export default function MainAppTabs() {
       <Tab.Screen name="Dashboard" component={DashboardNavigation} />
       <Tab.Screen name="Trips" component={TripsNavigation} />
       <Tab.Screen name="Research" component={ResearchNavigation} />
+      <Tab.Screen name="Logbook" component={LogbookNavigation} />
     </Tab.Navigator>
   );
 }
