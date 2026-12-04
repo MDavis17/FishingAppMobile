@@ -129,6 +129,9 @@ export interface SpeciesCatchHistory {
   mostRecentCatch: SpeciesCatchHistoryItem | null;
   catches: SpeciesCatchHistoryItem[];
   monthlyCounts: MonthlyCatchCount[];
+  averageCatchLength?: number | null;
+  targetSuccessCount?: number;
+  targetedTripCount?: number;
 }
 
 export interface TrophyCaseStats {
@@ -235,6 +238,7 @@ export type RootStackParamList = {
   Research: undefined;
   Dashboard: undefined;
   Logbook: undefined;
+  SpeciesHistory: { species: TrophyCaseSpeciesItem };
   SpeciesList: undefined;
   PlantList: undefined;
   SavedLocations: undefined;

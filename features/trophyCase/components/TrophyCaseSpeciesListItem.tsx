@@ -1,17 +1,25 @@
 import { MaterialCommunityIcons } from "@expo/vector-icons";
+import { useNavigation } from "@react-navigation/native";
+import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { formatCatchLength } from "features/analysis/utils/catchHistoryUtils";
 import { speciesImageUri } from "features/analysis/utils/imageUtils";
 import Card from "common/components/Card";
 import React from "react";
 import { Image, Pressable, StyleSheet, View } from "react-native";
 import { Chip, Text, useTheme } from "react-native-paper";
-import { TrophyCaseSpeciesItem } from "types";
+import { RootStackParamList, TrophyCaseSpeciesItem } from "types";
 
 interface Props {
   item: TrophyCaseSpeciesItem;
 }
 
+type LogbookNavigation = NativeStackNavigationProp<
+  RootStackParamList,
+  "Logbook"
+>;
+
 export default function TrophyCaseSpeciesListItem({ item }: Props) {
+  const navigation = useNavigation<LogbookNavigation>();
   const theme = useTheme();
   const imageUri = item.image ? speciesImageUri(item.image) : null;
   const lengthUnit = item.lengthUnits ?? "in";
@@ -79,6 +87,9 @@ export default function TrophyCaseSpeciesListItem({ item }: Props) {
     <Pressable
       accessibilityRole="button"
       style={({ pressed }) => [styles.container, pressed && styles.pressed]}
+      onPress={() =>
+        navigation.navigate("SpeciesHistory", { species: item })
+      }
     >
       {content}
     </Pressable>
