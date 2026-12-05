@@ -1,5 +1,6 @@
 import { parseISO } from "date-fns";
 import { RouteProp, useNavigation, useRoute } from "@react-navigation/native";
+import SpeciesCatchClusterChart from "features/analysis/components/SpeciesCatchClusterChart";
 import SpeciesCatchHistorySection from "features/analysis/components/SpeciesCatchHistorySection";
 import SpeciesCatchMonthChart from "features/analysis/components/SpeciesCatchMonthChart";
 import useSpeciesCatchHistory from "features/analysis/hooks/useSpeciesCatchHistory";
@@ -8,16 +9,19 @@ import {
   formatCatchLength,
 } from "features/analysis/utils/catchHistoryUtils";
 import { speciesImageUri } from "features/analysis/utils/imageUtils";
-import React, { useEffect, useMemo } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { ActivityIndicator, ScrollView, StyleSheet, View } from "react-native";
-import { Text, useTheme } from "react-native-paper";
+import { SegmentedButtons, Text, useTheme } from "react-native-paper";
 import { RootStackParamList, SpeciesCatchHistory } from "types";
 import SpeciesHistoryHeader, {
   SpeciesHistoryHeaderStats,
   speciesHistoryStatPlaceholder,
 } from "./SpeciesHistoryHeader";
+import Card from "common/components/Card";
 
 type SpeciesHistoryRoute = RouteProp<RootStackParamList, "SpeciesHistory">;
+
+type CatchChartView = "month" | "cluster";
 
 const PLACEHOLDER = speciesHistoryStatPlaceholder;
 
@@ -127,6 +131,7 @@ export default function SpeciesHistoryScreen() {
     : null;
 
   const showHistoryBody = species.speciesId != null;
+  const [chartView, setChartView] = useState<CatchChartView>("month");
 
   const historyBody = (() => {
     if (!showHistoryBody) {
@@ -154,14 +159,41 @@ export default function SpeciesHistoryScreen() {
     if (!history || history.totalCatches === 0) {
       return null;
     }
+    const hasMonthlyChart = (history.monthlyCounts?.length ?? 0) > 0;
+    const allCatches = history.catches ?? [];
+
     return (
       <>
-        {history.monthlyCounts?.length ? (
-          <SpeciesCatchMonthChart
-            monthlyCounts={history.monthlyCounts}
-            personalBestMonth={personalBestMonth}
+        <Card style={styles.chartSection}>
+          <SegmentedButtons
+            value={chartView}
+            onValueChange={(value) => setChartView(value as CatchChartView)}
+            buttons={[
+              { value: "cluster", label: "By catch" },
+              { value: "month", label: "By month" },
+            ]}
+            theme={{
+              colors: {
+                secondaryContainer: theme.colors.secondary,
+                onSecondaryContainer: theme.colors.onSecondary,
+              },
+            }}
+            style={styles.chartToggle}
           />
-        ) : null}
+          {chartView === "month" && hasMonthlyChart ? (
+            <SpeciesCatchMonthChart
+              monthlyCounts={history.monthlyCounts}
+              personalBestMonth={personalBestMonth}
+            />
+          ) : null}
+          {chartView === "cluster" ? (
+            <SpeciesCatchClusterChart
+              catches={allCatches}
+              personalBestId={history.personalBest?.id ?? null}
+              lengthUnit={lengthUnit}
+            />
+          ) : null}
+        </Card>
         <SpeciesCatchHistorySection
           history={history}
           lengthUnit={lengthUnit}
@@ -198,5 +230,13 @@ const styles = StyleSheet.create({
   statusText: {
     opacity: 0.7,
     textAlign: "center",
+  },
+  chartSection: {
+    padding: 8,
+    margin: 8,
+    gap: 8,
+  },
+  chartToggle: {
+    marginHorizontal: 0,
   },
 });
