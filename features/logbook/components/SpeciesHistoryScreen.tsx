@@ -131,7 +131,7 @@ export default function SpeciesHistoryScreen() {
     : null;
 
   const showHistoryBody = species.speciesId != null;
-  const [chartView, setChartView] = useState<CatchChartView>("month");
+  const [chartView, setChartView] = useState<CatchChartView>("cluster");
 
   const historyBody = (() => {
     if (!showHistoryBody) {

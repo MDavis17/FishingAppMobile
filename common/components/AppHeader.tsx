@@ -1,11 +1,17 @@
 import React from "react";
 import { StyleSheet, View } from "react-native";
+import type { BottomTabHeaderProps } from "@react-navigation/bottom-tabs";
 import { useTheme } from "react-native-paper";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-export default function AppHeader() {
+export default function AppHeader({
+  options,
+  navigation,
+}: BottomTabHeaderProps) {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
+  const tintColor = options.headerTintColor ?? theme.colors.onPrimary;
+  const HeaderRight = options.headerRight;
 
   return (
     <View
@@ -17,7 +23,16 @@ export default function AppHeader() {
         },
       ]}
     >
-      <View style={styles.bar} />
+      <View style={styles.bar}>
+        {HeaderRight ? (
+          <View style={styles.actions}>
+            <HeaderRight
+              tintColor={tintColor}
+              canGoBack={navigation.canGoBack()}
+            />
+          </View>
+        ) : null}
+      </View>
     </View>
   );
 }
@@ -32,6 +47,13 @@ const styles = StyleSheet.create({
     shadowRadius: 3,
   },
   bar: {
-    height: 20,
+    minHeight: 44,
+    flexDirection: "row",
+    justifyContent: "flex-end",
+    alignItems: "center",
+  },
+  actions: {
+    flexDirection: "row",
+    alignItems: "center",
   },
 });
