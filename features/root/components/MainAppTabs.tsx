@@ -3,6 +3,7 @@ import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { useTheme } from "react-native-paper";
 import AppHeader from "common/components/AppHeader";
+import DashboardSettingsHeaderButton from "features/dashboard/components/DashboardSettingsHeaderButton";
 import ResearchNavigation from "features/research/navigation/ResearchNavigation";
 import TripsNavigation from "features/tripPlanner/navigation/TripsNavigation";
 import DashboardNavigation from "features/dashboard/navigation/DashboardNavigation";
@@ -39,10 +40,19 @@ export default function MainAppTabs() {
         tabBarActiveTintColor: theme.colors.primary,
         tabBarInactiveTintColor: theme.colors.onSurface,
         tabBarStyle: { backgroundColor: theme.colors.surface },
-        header: () => <AppHeader />,
+        header: (props) => <AppHeader {...props} />,
+        headerTintColor: theme.colors.onPrimary,
       })}
     >
-      <Tab.Screen name="Dashboard" component={DashboardNavigation} />
+      <Tab.Screen
+        name="Dashboard"
+        component={DashboardNavigation}
+        options={{
+          headerRight: ({ tintColor }) => (
+            <DashboardSettingsHeaderButton tintColor={tintColor} />
+          ),
+        }}
+      />
       <Tab.Screen name="Trips" component={TripsNavigation} />
       <Tab.Screen name="Research" component={ResearchNavigation} />
       <Tab.Screen name="Logbook" component={LogbookNavigation} />

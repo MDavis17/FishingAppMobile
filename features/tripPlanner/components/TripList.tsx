@@ -1,4 +1,5 @@
 import React, { useCallback } from "react";
+import { useFocusEffect } from "@react-navigation/native";
 import {
   ActivityIndicator,
   Alert,
@@ -26,6 +27,7 @@ type TripsNavigationProp = NativeStackNavigationProp<
 export default function TripList() {
   const theme = useTheme();
   const navigation = useNavigation<TripsNavigationProp>();
+  const parentNavigation = navigation.getParent();
   const {
     isLoading,
     trips,
@@ -35,6 +37,29 @@ export default function TripList() {
     hasFilteredTrips,
     deleteTrip,
   } = useTripList();
+
+  const handleAddTrip = useCallback(() => {
+    navigation.navigate("NewTrip");
+  }, [navigation]);
+
+  useFocusEffect(
+    useCallback(() => {
+      parentNavigation?.setOptions({
+        headerRight: (props: { tintColor?: string }) => (
+          <TripListHeader
+            filters={filters}
+            onReplaceFilters={replaceFilters}
+            onAddTrip={handleAddTrip}
+            tintColor={props.tintColor}
+          />
+        ),
+      });
+
+      return () => {
+        parentNavigation?.setOptions({ headerRight: undefined });
+      };
+    }, [parentNavigation, filters, replaceFilters, handleAddTrip]),
+  );
 
   const handleTripPress = useCallback(
     (trip: Trip) => {
@@ -124,11 +149,6 @@ export default function TripList() {
     <View
       style={[styles.container, { backgroundColor: theme.colors.background }]}
     >
-      <TripListHeader
-        filters={filters}
-        onReplaceFilters={replaceFilters}
-        onAddTrip={() => navigation.navigate("NewTrip")}
-      />
       <FlatList
         data={trips}
         keyExtractor={(item) => String(item.id)}
@@ -167,7 +187,6 @@ const styles = StyleSheet.create({
   },
   listContent: {
     padding: 10,
-    paddingTop: 4,
   },
   listContentEmpty: {
     flexGrow: 1,
