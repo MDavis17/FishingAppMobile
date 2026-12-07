@@ -1,7 +1,8 @@
 import TertiaryButton from "common/components/buttons/TertiaryButton";
 import { useAuth } from "common/context/AuthContext";
+import PreferencesSection from "./PreferencesSection";
 import React from "react";
-import { Alert, StyleSheet, View } from "react-native";
+import { Alert, ScrollView, StyleSheet, View } from "react-native";
 import { useTheme } from "react-native-paper";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -19,6 +20,12 @@ export default function Profile() {
 
   return (
     <View style={styles.container}>
+      <ScrollView
+        style={styles.scroll}
+        contentContainerStyle={styles.scrollContent}
+      >
+        <PreferencesSection />
+      </ScrollView>
       <View style={[styles.footer, { paddingBottom: insets.bottom + 16 }]}>
         <TertiaryButton
           icon="logout"
@@ -35,7 +42,14 @@ export default function Profile() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    justifyContent: "flex-end",
+  },
+  scroll: {
+    flex: 1,
+  },
+  scrollContent: {
+    paddingHorizontal: 16,
+    paddingTop: 16,
+    paddingBottom: 8,
   },
   footer: {
     paddingHorizontal: 16,
