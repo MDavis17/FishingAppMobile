@@ -3,7 +3,7 @@ import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { useTheme } from "react-native-paper";
 import AppHeader from "common/components/AppHeader";
-import DashboardSettingsHeaderButton from "features/dashboard/components/DashboardSettingsHeaderButton";
+import DashboardProfileHeaderButton from "features/dashboard/components/DashboardProfileHeaderButton";
 import ResearchNavigation from "features/research/navigation/ResearchNavigation";
 import TripsNavigation from "features/tripPlanner/navigation/TripsNavigation";
 import DashboardNavigation from "features/dashboard/navigation/DashboardNavigation";
@@ -49,7 +49,7 @@ export default function MainAppTabs() {
         component={DashboardNavigation}
         options={{
           headerRight: ({ tintColor }) => (
-            <DashboardSettingsHeaderButton tintColor={tintColor} />
+            <DashboardProfileHeaderButton tintColor={tintColor} />
           ),
         }}
       />
