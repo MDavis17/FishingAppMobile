@@ -232,6 +232,7 @@ export type RootStackParamList = {
     | undefined;
   Settings: undefined;
   ThemeSettings: undefined;
+  Profile: undefined;
   SpeciesDetail: { species: Species };
   Trips: undefined;
   Research: undefined;

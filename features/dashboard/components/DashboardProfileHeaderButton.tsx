@@ -10,7 +10,7 @@ interface Props {
   tintColor?: string;
 }
 
-export default function DashboardSettingsHeaderButton({ tintColor }: Props) {
+export default function DashboardProfileHeaderButton({ tintColor }: Props) {
   const theme = useTheme();
   const navigation =
     useNavigation<NativeStackNavigationProp<RootStackParamList>>();
@@ -18,15 +18,15 @@ export default function DashboardSettingsHeaderButton({ tintColor }: Props) {
 
   return (
     <Pressable
-      onPress={() => navigation.navigate("Settings")}
+      onPress={() => navigation.navigate("Profile")}
       accessibilityRole="button"
-      accessibilityLabel="Settings"
+      accessibilityLabel="Profile"
       style={({ pressed }) => [
         styles.button,
         pressed && styles.buttonPressed,
       ]}
     >
-      <MaterialCommunityIcons name="cog" size={24} color={color} />
+      <MaterialCommunityIcons name="account-circle" size={24} color={color} />
     </Pressable>
   );
 }

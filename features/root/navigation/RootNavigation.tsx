@@ -5,6 +5,7 @@ import { useTheme } from "react-native-paper";
 import MainAppTabs from "../components/MainAppTabs";
 import OnboardingCarousel from "features/onboarding/components/OnboardingCarousel";
 import AuthNavigation from "features/auth/navigation/AuthNavigation";
+import Profile from "features/profile/components/Profile";
 import UserSettings from "features/settings/components/UserSettings";
 import ThemeSettings from "features/settings/components/ThemeSettings";
 import { useAuth } from "common/context/AuthContext";
@@ -56,6 +57,16 @@ export default function RootNavigation() {
   return (
     <Stack.Navigator screenOptions={{ headerShown: false }}>
       <Stack.Screen name="MainApp" component={MainAppTabs} />
+      <Stack.Screen
+        name="Profile"
+        component={Profile}
+        options={{
+          headerShown: true,
+          headerTitle: "Profile",
+          headerBackTitle: "Back",
+          ...primaryHeaderOptions,
+        }}
+      />
       <Stack.Screen
         name="Settings"
         component={UserSettings}
