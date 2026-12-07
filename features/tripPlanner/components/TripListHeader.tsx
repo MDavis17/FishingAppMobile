@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from "react";
-import { StyleSheet, View } from "react-native";
-import { Badge, IconButton, useTheme } from "react-native-paper";
+import { Pressable, StyleSheet, View } from "react-native";
+import { MaterialCommunityIcons } from "@expo/vector-icons";
+import { Badge, useTheme } from "react-native-paper";
 import { DEFAULT_FILTERS, TripListFilters } from "../hooks/useTripList";
 import TripFilterDialog from "./TripFilterDialog";
 
@@ -8,6 +9,7 @@ interface Props {
   filters: TripListFilters;
   onReplaceFilters: (filters: TripListFilters) => void;
   onAddTrip?: () => void;
+  tintColor?: string;
 }
 
 function countActiveFilterGroups(filters: TripListFilters): number {
@@ -28,6 +30,7 @@ export default function TripListHeader({
   filters,
   onReplaceFilters,
   onAddTrip,
+  tintColor,
 }: Props) {
   const theme = useTheme();
   const [dialogVisible, setDialogVisible] = useState(false);
@@ -35,25 +38,42 @@ export default function TripListHeader({
     () => countActiveFilterGroups(filters),
     [filters],
   );
+  const color = tintColor ?? theme.colors.onPrimary;
 
   return (
-    <View style={[styles.container, { backgroundColor: theme.colors.surface }]}>
-      <View style={styles.toolbar}>
+    <>
+      <View style={styles.actions}>
         {onAddTrip ? (
-          <IconButton
-            icon="plus"
-            accessibilityLabel="Create a trip"
+          <Pressable
             onPress={onAddTrip}
-          />
+            accessibilityRole="button"
+            accessibilityLabel="Create a trip"
+            style={({ pressed }) => [
+              styles.button,
+              pressed && styles.buttonPressed,
+            ]}
+          >
+            <MaterialCommunityIcons name="plus" size={24} color={color} />
+          </Pressable>
         ) : null}
         <View style={styles.filterButtonWrap}>
-          <IconButton
-            icon="filter-variant"
-            accessibilityLabel="Filter trips"
+          <Pressable
             onPress={() => setDialogVisible(true)}
-          />
+            accessibilityRole="button"
+            accessibilityLabel="Filter trips"
+            style={({ pressed }) => [
+              styles.button,
+              pressed && styles.buttonPressed,
+            ]}
+          >
+            <MaterialCommunityIcons
+              name="filter-variant"
+              size={24}
+              color={color}
+            />
+          </Pressable>
           {activeFilterCount > 0 ? (
-            <Badge size={18} style={styles.badge}>
+            <Badge size={16} style={styles.badge}>
               {activeFilterCount}
             </Badge>
           ) : null}
@@ -65,27 +85,28 @@ export default function TripListHeader({
         onDismiss={() => setDialogVisible(false)}
         onApply={onReplaceFilters}
       />
-    </View>
+    </>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    paddingHorizontal: 4,
-    paddingTop: 4,
-    paddingBottom: 0,
-  },
-  toolbar: {
+  actions: {
     flexDirection: "row",
-    justifyContent: "space-between",
     alignItems: "center",
+  },
+  button: {
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+  },
+  buttonPressed: {
+    opacity: 0.7,
   },
   filterButtonWrap: {
     position: "relative",
   },
   badge: {
     position: "absolute",
-    top: 4,
+    top: 2,
     right: 4,
   },
 });
