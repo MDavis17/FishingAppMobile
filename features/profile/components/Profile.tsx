@@ -1,6 +1,7 @@
 import TertiaryButton from "common/components/buttons/TertiaryButton";
 import { useAuth } from "common/context/AuthContext";
 import PreferencesSection from "./PreferencesSection";
+import UserInfoSection from "./UserInfoSection";
 import React from "react";
 import { Alert, ScrollView, StyleSheet, View } from "react-native";
 import { useTheme } from "react-native-paper";
@@ -24,6 +25,7 @@ export default function Profile() {
         style={styles.scroll}
         contentContainerStyle={styles.scrollContent}
       >
+        <UserInfoSection />
         <PreferencesSection />
       </ScrollView>
       <View style={[styles.footer, { paddingBottom: insets.bottom + 16 }]}>
@@ -50,6 +52,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingTop: 16,
     paddingBottom: 8,
+    gap: 20,
   },
   footer: {
     paddingHorizontal: 16,
