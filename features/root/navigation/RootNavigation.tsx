@@ -6,7 +6,6 @@ import MainAppTabs from "../components/MainAppTabs";
 import OnboardingCarousel from "features/onboarding/components/OnboardingCarousel";
 import AuthNavigation from "features/auth/navigation/AuthNavigation";
 import Profile from "features/profile/components/Profile";
-import UserSettings from "features/settings/components/UserSettings";
 import ThemeSettings from "features/settings/components/ThemeSettings";
 import { useAuth } from "common/context/AuthContext";
 import {
@@ -63,16 +62,6 @@ export default function RootNavigation() {
         options={{
           headerShown: true,
           headerTitle: "Profile",
-          headerBackTitle: "Back",
-          ...primaryHeaderOptions,
-        }}
-      />
-      <Stack.Screen
-        name="Settings"
-        component={UserSettings}
-        options={{
-          headerShown: true,
-          headerTitle: "Settings",
           headerBackTitle: "Back",
           ...primaryHeaderOptions,
         }}
