@@ -3,6 +3,7 @@ import { useTheme } from "react-native-paper";
 import { RootStackParamList } from "types";
 import SelectLocation from "common/components/SelectLocation";
 import NewTripModal from "../components/NewTripModal";
+import EditTripModal from "../components/EditTripModal";
 import TripDetail from "../components/TripDetail";
 import TripList from "../components/TripList";
 
@@ -27,6 +28,16 @@ export default function TripsNavigation() {
           presentation: "modal",
           headerShown: true,
           headerTitle: "New Trip",
+          ...primaryHeaderOptions,
+        }}
+      />
+      <Stack.Screen
+        name="EditTrip"
+        component={EditTripModal}
+        options={{
+          presentation: "modal",
+          headerShown: true,
+          headerTitle: "Edit Trip",
           ...primaryHeaderOptions,
         }}
       />

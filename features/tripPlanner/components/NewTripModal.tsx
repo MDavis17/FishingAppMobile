@@ -1,42 +1,18 @@
 import React, { useMemo, useRef, useState } from "react";
-import {
-  Platform,
-  SafeAreaView,
-  ScrollView,
-  StyleSheet,
-  View,
-} from "react-native";
-import DateTimePicker, {
-  DateTimePickerEvent,
-} from "@react-native-community/datetimepicker";
-import {
-  SegmentedButtons,
-  Text,
-  TextInput,
-  useTheme,
-} from "react-native-paper";
+import { Platform, SafeAreaView, ScrollView, View } from "react-native";
+import { DateTimePickerEvent } from "@react-native-community/datetimepicker";
 import { useNavigation } from "@react-navigation/native";
-import MapWindow from "common/components/MapWindow";
-import DropdownSelect from "common/components/DropdownSelect";
+import { useTheme } from "react-native-paper";
 import PrimaryButton from "common/components/buttons/PrimaryButton";
 import TertiaryButton from "common/components/buttons/TertiaryButton";
-import { Location, TripType } from "types";
+import { Location } from "types";
 import useTripConditions from "../hooks/useTripConditions";
 import TripConditionsCard from "./TripConditionsCard";
 import TripTidesCard from "./TripTidesCard";
-import { TRIP_TYPE_ICONS } from "../constants";
 import useNewTripForm from "../hooks/useNewTripForm";
-import SpeciesChipSelector from "./SpeciesChipSelector";
-import VerticalSecondaryButton from "common/components/buttons/VerticalSecondaryButton";
+import TripPlannerFormFields from "./TripPlannerFormFields";
 import SavedLocationPickerSheet from "./SavedLocationPickerSheet";
-
-const TRIP_TYPE_OPTIONS = (Object.values(TripType) as TripType[]).map(
-  (value) => ({
-    value,
-    label: value,
-    icon: TRIP_TYPE_ICONS[value],
-  }),
-);
+import { tripPlannerFormStyles as styles } from "../tripPlannerFormStyles";
 
 export default function NewTripModal() {
   const theme = useTheme();
@@ -119,6 +95,18 @@ export default function NewTripModal() {
     return null;
   }
 
+  const forecastSection = (
+    <View style={styles.forecastSection}>
+      <TripConditionsCard conditions={conditions} status={conditionsStatus} />
+      <TripTidesCard
+        tides={tides}
+        tidesStatus={tidesStatus}
+        isLoading={tidesLoading}
+        tripDateIso={dateIso}
+      />
+    </View>
+  );
+
   return (
     <SafeAreaView
       style={[styles.container, { backgroundColor: theme.colors.background }]}
@@ -128,126 +116,30 @@ export default function NewTripModal() {
         contentContainerStyle={styles.scrollContent}
         keyboardShouldPersistTaps="handled"
       >
-        <View style={styles.mapContainer}>
-          <MapWindow isViewOnly selectedLocation={selectedLocation} />
-          <View style={styles.mapActionsContainer}>
-            <View style={styles.mapActionButton}>
-              <VerticalSecondaryButton
-                icon="crosshairs-gps"
-                onPress={() => {
-                  if (currentLocation) {
-                    setSelectedLocation(currentLocation);
-                  }
-                }}
-              >
-                Current Location
-              </VerticalSecondaryButton>
-            </View>
-
-            <View style={styles.mapActionButton}>
-              <VerticalSecondaryButton
-                icon="map-outline"
-                onPress={handleSelectNewLocation}
-              >
-                Select Location
-              </VerticalSecondaryButton>
-            </View>
-            <View style={styles.mapActionButton}>
-              <VerticalSecondaryButton
-                icon="bookmark-outline"
-                onPress={() => setSavedLocationsPickerVisible(true)}
-              >
-                Saved Locations
-              </VerticalSecondaryButton>
-            </View>
-          </View>
-        </View>
-
-        {inputError?.inputId === "location" && (
-          <Text style={styles.errorText}>{inputError.message}</Text>
-        )}
-
-        <View>
-          <TextInput
-            mode="outlined"
-            label="Location Name"
-            value={locationName}
-            onChangeText={setLocationName}
-            style={[
-              styles.input,
-              inputError?.inputId === "locationName" && styles.errorInput,
-            ]}
-          />
-          {inputError?.inputId === "locationName" && (
-            <Text style={styles.errorText}>{inputError.message}</Text>
-          )}
-        </View>
-
-        <View>
-          <Text variant="titleMedium" style={styles.label}>
-            Trip Date & Time
-          </Text>
-          <DateTimePicker
-            value={date ?? new Date()}
-            mode="datetime"
-            display="default"
-            onChange={handleDateTimeChange}
-          />
-          {inputError?.inputId === "date" && (
-            <Text style={styles.errorText}>{inputError.message}</Text>
-          )}
-        </View>
-
-        <View style={styles.forecastSection}>
-          <TripConditionsCard
-            conditions={conditions}
-            status={conditionsStatus}
-          />
-          <TripTidesCard
-            tides={tides}
-            tidesStatus={tidesStatus}
-            isLoading={tidesLoading}
-            tripDateIso={dateIso}
-          />
-        </View>
-
-        <View>
-          <Text variant="titleMedium" style={styles.label}>
-            Trip Status
-          </Text>
-          <SegmentedButtons
-            value={status}
-            onValueChange={(value) =>
-              setStatus(value as "Planned" | "Completed")
+        <TripPlannerFormFields
+          selectedLocation={selectedLocation}
+          currentLocation={currentLocation}
+          onSelectCurrentLocation={() => {
+            if (currentLocation) {
+              setSelectedLocation(currentLocation);
             }
-            buttons={[
-              { value: "Planned", label: "Planned" },
-              { value: "Completed", label: "Completed" },
-            ]}
-            theme={{
-              colors: {
-                secondaryContainer: theme.colors.secondary,
-                onSecondaryContainer: theme.colors.onSecondary,
-              },
-            }}
-            style={styles.statusButtons}
-          />
-        </View>
-
-        <View style={styles.tripTypeContainer}>
-          <DropdownSelect
-            label="Trip Type"
-            value={tripType}
-            options={TRIP_TYPE_OPTIONS}
-            onChange={setTripType}
-          />
-        </View>
-
-        <SpeciesChipSelector
-          selectedSpecies={targetSpecies}
-          onSelectedSpeciesChange={setTargetSpecies}
+          }}
+          onSelectNewLocation={handleSelectNewLocation}
+          onOpenSavedLocations={() => setSavedLocationsPickerVisible(true)}
+          locationName={locationName}
+          onLocationNameChange={setLocationName}
+          date={date ?? new Date()}
+          onDateTimePickerChange={handleDateTimeChange}
+          status={status}
+          onStatusChange={setStatus}
+          tripType={tripType}
+          onTripTypeChange={setTripType}
+          targetSpecies={targetSpecies}
+          onTargetSpeciesChange={setTargetSpecies}
+          inputError={inputError}
+          forecastSection={forecastSection}
+          saveError={saveError}
         />
-        {saveError && <Text style={styles.errorText}>{saveError}</Text>}
       </ScrollView>
 
       <View
@@ -281,63 +173,3 @@ export default function NewTripModal() {
     </SafeAreaView>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-  },
-  scrollView: {
-    flex: 1,
-  },
-  scrollContent: {
-    padding: 16,
-    paddingBottom: 24,
-  },
-  mapContainer: {
-    height: 260,
-    width: "100%",
-    marginBottom: 12,
-    borderRadius: 5,
-  },
-  mapActionsContainer: {
-    flexDirection: "row",
-    alignSelf: "center",
-    paddingVertical: 8,
-    gap: 8,
-  },
-  mapActionButton: {
-    flex: 1,
-  },
-  input: {
-    marginVertical: 6,
-    backgroundColor: "white",
-  },
-  errorInput: {
-    borderColor: "red",
-  },
-  errorText: {
-    color: "red",
-    fontSize: 12,
-    marginBottom: 8,
-  },
-  buttonContainer: {
-    marginHorizontal: 16,
-    marginBottom: 16,
-    flexDirection: "row",
-    justifyContent: "space-between",
-  },
-  label: {
-    marginBottom: 6,
-  },
-  forecastSection: {
-    gap: 12,
-    marginVertical: 12,
-  },
-  statusButtons: {
-    marginBottom: 12,
-  },
-  tripTypeContainer: {
-    marginBottom: 12,
-    zIndex: 2,
-  },
-});

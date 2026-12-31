@@ -38,6 +38,13 @@ export default function TripDetail() {
   const route = useRoute<TripDetailRouteProp>();
   const { trip, deleteTrip, markTripComplete } = route.params;
 
+  const handleTripUpdated = useCallback(
+    (updatedTrip: Trip) => {
+      navigation.setParams({ trip: updatedTrip });
+    },
+    [navigation],
+  );
+
   const handleSavedStatusChange = useCallback(
     (savedLocationId: number | null) => {
       navigation.setParams({
@@ -51,8 +58,7 @@ export default function TripDetail() {
     },
     [navigation, trip],
   );
-  const { date, location } = trip;
-  const [status, setStatus] = useState<Trip["status"]>(trip.status);
+  const { date, location, status } = trip;
   const [addCatchVisible, setAddCatchVisible] = useState(false);
   const { isLoading, catchList, addNewCatch } = useCatchList(trip.id);
   const {
@@ -67,7 +73,6 @@ export default function TripDetail() {
   const notesFocusedRef = useRef(false);
 
   useEffect(() => {
-    setStatus(trip.status);
     setTrip(trip);
   }, [setTrip, trip]);
 
@@ -84,7 +89,9 @@ export default function TripDetail() {
 
   const handleCompleteTrip = () => {
     markTripComplete();
-    setStatus("Completed");
+    navigation.setParams({
+      trip: { ...trip, status: "Completed" },
+    });
   };
 
   const confirmDeleteTrip = useCallback(() => {
@@ -99,6 +106,13 @@ export default function TripDetail() {
       },
     ]);
   }, [deleteTrip]);
+
+  const handleEditTrip = useCallback(() => {
+    navigation.navigate("EditTrip", {
+      trip,
+      onTripUpdated: handleTripUpdated,
+    });
+  }, [navigation, trip, handleTripUpdated]);
 
   const handleNotesFocus = () => {
     notesFocusedRef.current = true;
@@ -130,6 +144,7 @@ export default function TripDetail() {
           generalLocationName={location.generalLocationName}
           date={date}
           tripType={trip.tripType}
+          onEdit={handleEditTrip}
           onDelete={confirmDeleteTrip}
         />
         <View
