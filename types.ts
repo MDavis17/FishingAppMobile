@@ -220,6 +220,10 @@ export type RootStackParamList = {
     deleteTrip: () => void;
     markTripComplete: () => void;
   };
+  EditTrip: {
+    trip: Trip;
+    onTripUpdated: (trip: Trip) => void;
+  };
   NewTrip:
     | {
         presetLocation?: {

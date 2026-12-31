@@ -1,6 +1,7 @@
 import { format } from "date-fns";
-import { Pressable, StyleSheet, View } from "react-native";
-import { Icon, Text, useTheme } from "react-native-paper";
+import { useState } from "react";
+import { StyleSheet, View } from "react-native";
+import { Icon, IconButton, Menu, Text, useTheme } from "react-native-paper";
 import { Trip, TripType } from "types";
 import TripStatusChip from "./TripStatusChip";
 import { TRIP_TYPE_ICONS } from "../constants";
@@ -11,6 +12,7 @@ interface Props {
   generalLocationName?: string | null;
   date: string;
   tripType: TripType;
+  onEdit: () => void;
   onDelete: () => void;
 }
 
@@ -20,9 +22,11 @@ export default function TripDetailHeader({
   generalLocationName,
   date,
   tripType,
+  onEdit,
   onDelete,
 }: Props) {
   const theme = useTheme();
+  const [menuOpen, setMenuOpen] = useState(false);
   const tripDate = new Date(date);
   const formattedDate = format(tripDate, "MMM d, yyyy");
   const formattedStartTime = format(tripDate, "h:mm aaa");
@@ -32,18 +36,34 @@ export default function TripDetailHeader({
       <View style={styles.statusContainer}>
         <View style={styles.topRow}>
           <TripStatusChip status={status} />
-          <Pressable
-            onPress={onDelete}
-            accessibilityRole="button"
-            accessibilityLabel="Delete trip"
-            hitSlop={8}
+          <Menu
+            visible={menuOpen}
+            onDismiss={() => setMenuOpen(false)}
+            anchor={
+              <IconButton
+                icon="dots-vertical"
+                accessibilityLabel="Trip options"
+                onPress={() => setMenuOpen(true)}
+              />
+            }
           >
-            <Icon
-              source="trash-can-outline"
-              size={20}
-              color={theme.colors.error}
+            <Menu.Item
+              onPress={() => {
+                setMenuOpen(false);
+                onEdit();
+              }}
+              title="Edit trip"
+              leadingIcon="pencil-outline"
             />
-          </Pressable>
+            <Menu.Item
+              onPress={() => {
+                setMenuOpen(false);
+                onDelete();
+              }}
+              title="Delete trip"
+              leadingIcon="trash-can-outline"
+            />
+          </Menu>
         </View>
         <Text variant="titleLarge" style={styles.title}>
           {title}

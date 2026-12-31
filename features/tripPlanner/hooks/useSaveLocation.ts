@@ -20,14 +20,13 @@ export default function useSaveLocation(
     initialSavedLocationId ?? null,
   );
   const isMutatingRef = useRef(false);
-  const skipPropSync = useRef(false);
+
+  const latitude = location.coordinates.latitude;
+  const longitude = location.coordinates.longitude;
 
   useEffect(() => {
-    if (skipPropSync.current) {
-      return;
-    }
     setSavedLocationId(initialSavedLocationId ?? null);
-  }, [initialSavedLocationId]);
+  }, [initialSavedLocationId, latitude, longitude]);
 
   const save = useCallback(async () => {
     if (isMutatingRef.current || savedLocationId !== null) {
@@ -53,7 +52,6 @@ export default function useSaveLocation(
       if (id === undefined) {
         throw new Error("Invalid save response");
       }
-      skipPropSync.current = true;
       setSavedLocationId(id);
       return id;
     } catch (error) {
@@ -78,7 +76,6 @@ export default function useSaveLocation(
       }
 
       isMutatingRef.current = true;
-      skipPropSync.current = true;
       setSavedLocationId(null);
       onSavedStatusChange?.(null);
       try {
@@ -93,7 +90,6 @@ export default function useSaveLocation(
         return true;
       } catch (error) {
         console.error("useSaveLocation: unsave failed", error);
-        skipPropSync.current = true;
         setSavedLocationId(locationId);
         onSavedStatusChange?.(locationId);
         Alert.alert(
